@@ -1,38 +1,35 @@
-export const dynamic = "force-dynamic";
-
 import OpenAI from "openai";
-import { NextResponse } from "next/server";
 
 export async function POST(req) {
-  const { name, experience, skills, job } = await req.json();
+  const { job } = await req.json();
 
   const client = new OpenAI({
     apiKey: process.env.OPENAI_API_KEY,
   });
 
   const prompt = `
-Crée un CV professionnel pour :
-Nom: ${name}
-Expérience: ${experience}
-Compétences: ${skills}
-Poste visé: ${job}
+Génère un CV professionnel pour un candidat qui postule au poste de ${job}.
 
-Format clair avec sections.
+Réponds en JSON avec ce format :
+{
+  "name": "Nom complet",
+  "experience": "Expérience détaillée",
+  "skills": "Liste de compétences",
+  "job": "Poste visé"
+}
 `;
 
-  try {
-    const response = await client.chat.completions.create({
-      model: "gpt-4.1-mini",
-      messages: [{ role: "user", content: prompt }],
-    });
+  const response = await client.chat.completions.create({
+    model: "gpt-4.1-mini",
+    messages: [{ role: "user", content: prompt }],
+  });
 
-    return NextResponse.json({
-      result: response.choices[0].message.content,
-    });
-  } catch (error) {
-    return NextResponse.json(
-      { error: error.message },
-      { status: 500 }
-    );
+  const text = response.choices[0].message.content;
+
+  try {
+    const data = JSON.parse(text);
+    return Response.json(data);
+  } catch {
+    return Response.json({ error: "Erreur parsing IA" });
   }
 }

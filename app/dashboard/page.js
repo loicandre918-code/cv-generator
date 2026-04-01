@@ -172,9 +172,31 @@ export default function Dashboard() {
             />
 
             {/* IA BUTTON */}
-            <button className="w-full bg-purple-600 mb-2 p-2 rounded hover:bg-purple-700">
-              🤖 Générer avec IA
-            </button>
+           <button
+  onClick={async () => {
+    if (!form.job) {
+      alert("Entre un poste visé !");
+      return;
+    }
+
+    const res = await fetch("/api/generate", {
+      method: "POST",
+      body: JSON.stringify({ job: form.job }),
+    });
+
+    const data = await res.json();
+
+    if (data.error) {
+      alert("Erreur IA");
+      return;
+    }
+
+    setForm(data);
+  }}
+  className="w-full bg-purple-600 mb-2 p-2 rounded hover:bg-purple-700"
+>
+  🤖 Générer avec IA
+</button>
 
             {selected ? (
               <button
